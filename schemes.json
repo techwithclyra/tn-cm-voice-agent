@@ -1,0 +1,29 @@
+[
+  {
+    "name": "SAMPLE - Women's Monthly Assistance Scheme",
+    "tamil_name": "மாதிரி - மகளிர் மாத உதவித் திட்டம்",
+    "keywords": ["women", "woman", "monthly", "assistance", "homemaker", "magalir"],
+    "summary": "PLACEHOLDER ENTRY. Replace with the official scheme name, benefit amount, eligibility rules and application process from the government notification.",
+    "eligibility": "PLACEHOLDER - fill in from the official notification.",
+    "documents": "PLACEHOLDER - e.g. ration card, Aadhaar (do not collect these over the voice line).",
+    "how_to_apply": "PLACEHOLDER - e.g. at the ration shop camp, e-Sevai centre, or official portal."
+  },
+  {
+    "name": "SAMPLE - Farmers' Crop Support Scheme",
+    "tamil_name": "மாதிரி - விவசாயிகள் பயிர் உதவித் திட்டம்",
+    "keywords": ["farmer", "farmers", "agriculture", "crop", "vivasayi", "loan"],
+    "summary": "PLACEHOLDER ENTRY. Replace with verified details from the Agriculture Department.",
+    "eligibility": "PLACEHOLDER",
+    "documents": "PLACEHOLDER",
+    "how_to_apply": "PLACEHOLDER - e.g. at the local agriculture office."
+  },
+  {
+    "name": "SAMPLE - Student Education Assistance",
+    "tamil_name": "மாதிரி - மாணவர் கல்வி உதவி",
+    "keywords": ["student", "students", "education", "scholarship", "college", "school"],
+    "summary": "PLACEHOLDER ENTRY. Replace with verified details from the Education Department.",
+    "eligibility": "PLACEHOLDER",
+    "documents": "PLACEHOLDER",
+    "how_to_apply": "PLACEHOLDER"
+  }
+]

@@ -1,0 +1,1088 @@
+<!doctype html>
+<html lang="ta">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#8e1b1b">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Makkal Udhavi">
+<title>Makkal Udhavi</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Thambi+2:wght@600;700;800&family=Hind+Madurai:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #fbf5ea;          /* temple-stone cream */
+    --bg-2: #f3e6cf;
+    --card: #fffdf8;
+    --ink: #2b1a12;
+    --muted: #7a6455;
+    --maroon: #8e1b1b;      /* kumkum red */
+    --maroon-2: #b32626;
+    --gold: #e0a526;        /* turmeric gold */
+    --gold-soft: #f7dc8e;
+    --leaf: #2f7d3b;        /* mango-leaf green */
+    --jasmine: #ffffff;
+    --me: #8e1b1b;
+    --me-ink: #fff7ec;
+    --bot: #fff6e2;
+    --line: #ead9bb;
+    --shadow: 0 10px 30px rgba(110, 50, 10, .12);
+    --kolam: rgba(142, 27, 27, .10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1a1210; --bg-2: #24180f; --card: #241914; --ink: #f6eadb; --muted: #c2ab95;
+      --maroon: #e0574c; --maroon-2: #ff7a6b; --gold: #f2b93b; --gold-soft: #5a4214;
+      --leaf: #5fb36b; --me: #b9322a; --me-ink: #fff4ea; --bot: #2e211a; --line: #3d2c20;
+      --shadow: 0 10px 30px rgba(0,0,0,.4); --kolam: rgba(242, 185, 59, .08);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1a1210; --bg-2: #24180f; --card: #241914; --ink: #f6eadb; --muted: #c2ab95;
+    --maroon: #e0574c; --maroon-2: #ff7a6b; --gold: #f2b93b; --gold-soft: #5a4214;
+    --leaf: #5fb36b; --me: #b9322a; --me-ink: #fff4ea; --bot: #2e211a; --line: #3d2c20;
+    --shadow: 0 10px 30px rgba(0,0,0,.4); --kolam: rgba(242, 185, 59, .08);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0; color: var(--ink); background: var(--bg);
+    font: 500 17px/1.65 "Hind Madurai", "Noto Sans Tamil", system-ui, sans-serif;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  /* Kolam dot-and-loop pattern behind everything */
+  body::before {
+    content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(circle at 20px 20px, var(--kolam) 2.5px, transparent 3px),
+      radial-gradient(circle at 20px 20px, transparent 13px, var(--kolam) 13.5px, var(--kolam) 14.5px, transparent 15px);
+    background-size: 40px 40px;
+  }
+
+  /* Mango-leaf thoranam along the top */
+  .thoranam { height: 26px; width: 100%; display: block; }
+
+  /* Fixed-height app: only the chat log scrolls, so new messages always stay in view. */
+  .app { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column;
+         padding: 0 max(16px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom)) max(16px, env(safe-area-inset-left));
+         height: calc(100vh - 26px); height: calc(100dvh - 26px); }
+  body { overflow: hidden; }
+
+  header.top {
+    display: flex; align-items: center; gap: 14px; padding: 14px 0 10px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 220px; }
+  .brand .logo {
+    width: 52px; height: 52px; border-radius: 16px; flex: none;
+    background: linear-gradient(145deg, var(--maroon), var(--maroon-2));
+    display: grid; place-items: center; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .brand .logo img { width: 100%; height: 100%; object-fit: cover; }
+  /* Still portrait: round, with a gold ring */
+  .brand .logo.photo {
+    width: 60px; height: 60px; border-radius: 50%; padding: 3px;
+    background: conic-gradient(var(--gold), var(--maroon-2), var(--gold), var(--maroon-2), var(--gold));
+  }
+  .brand .logo.photo img { border-radius: 50%; object-position: 50% 18%; border: 2px solid var(--card); }
+  .brand h1 {
+    margin: 0; font: 800 1.6rem/1.1 "Baloo Thambi 2", "Hind Madurai", sans-serif; color: var(--maroon);
+    letter-spacing: .01em;
+  }
+  .brand .sub { color: var(--muted); font-size: .88rem; font-weight: 600; }
+  .badge {
+    display: inline-flex; align-items: center; gap: 5px; font-size: .72rem; font-weight: 700;
+    padding: 2px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--ink);
+    vertical-align: middle; margin-left: 6px; letter-spacing: .02em;
+  }
+  .tools { display: flex; align-items: center; gap: 8px; }
+  .seg {
+    display: inline-flex; background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 3px;
+  }
+  .seg button {
+    border: 0; background: transparent; color: var(--muted); font: 700 .9rem "Hind Madurai", sans-serif;
+    padding: 6px 14px; border-radius: 999px; cursor: pointer;
+  }
+  .seg button[aria-pressed="true"] { background: var(--maroon); color: #fff; }
+  .icon-btn {
+    width: 40px; height: 40px; border-radius: 50%; border: 1px solid var(--line); background: var(--card);
+    color: var(--ink); display: grid; place-items: center; cursor: pointer; font-size: 1.1rem;
+  }
+  .icon-btn[aria-pressed="false"] { opacity: .5; }
+
+  /* Hero: mascot + live status */
+  .hero {
+    position: relative; display: flex; align-items: center; gap: 18px;
+    background: linear-gradient(120deg, var(--card), var(--bot));
+    border: 1px solid var(--line); border-radius: 24px; padding: 14px 18px; box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .hero::after { /* gopuram-ish stepped silhouette in the corner */
+    content: ""; position: absolute; right: -10px; bottom: -6px; width: 150px; height: 110px; opacity: .10;
+    background: var(--maroon);
+    clip-path: polygon(30% 100%, 30% 70%, 35% 70%, 35% 52%, 40% 52%, 40% 36%, 45% 36%, 45% 22%, 50% 22%, 50% 8%, 55% 0, 60% 8%, 60% 22%, 65% 22%, 65% 36%, 70% 36%, 70% 52%, 75% 52%, 75% 70%, 80% 70%, 80% 100%);
+  }
+  .mascot { width: 110px; height: 110px; flex: none; filter: drop-shadow(0 8px 14px rgba(120,50,10,.25)); }
+  .hero-text h2 { margin: 0 0 2px; font: 800 1.3rem/1.3 "Baloo Thambi 2", sans-serif; color: var(--ink); }
+  .hero-text p { margin: 0; color: var(--muted); font-size: .95rem; font-weight: 500; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 8px; margin-top: 8px; padding: 4px 12px; border-radius: 999px;
+    background: var(--card); border: 1px solid var(--line); font-size: .85rem; font-weight: 700;
+  }
+  .pill .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--leaf); }
+  body[data-state="listening"] .pill .dot { background: var(--maroon-2); animation: blinkdot 1s infinite; }
+  body[data-state="thinking"] .pill .dot { background: var(--gold); animation: blinkdot .6s infinite; }
+  body[data-state="speaking"] .pill .dot { background: var(--gold); }
+  @keyframes blinkdot { 50% { opacity: .25; } }
+
+  /* Mascot animation */
+  .mascot .eye { transform-box: fill-box; transform-origin: center; animation: blink 4.5s infinite; }
+  @keyframes blink { 0%, 92%, 100% { transform: scaleY(1); } 95% { transform: scaleY(.1); } }
+  .mascot .mouth-talk { opacity: 0; transform-box: fill-box; transform-origin: center; }
+  body[data-state="speaking"] .mascot .mouth-smile { opacity: 0; }
+  body[data-state="speaking"] .mascot .mouth-talk { opacity: 1; animation: talk .28s infinite alternate; }
+  @keyframes talk { from { transform: scaleY(.35); } to { transform: scaleY(1.1); } }
+  body[data-state="listening"] .mascot .bob, body[data-state="thinking"] .mascot .bob { animation: bob 1.6s ease-in-out infinite; }
+  @keyframes bob { 50% { transform: translateY(-3px) rotate(-2deg); } }
+  .mascot .bob { transform-box: fill-box; transform-origin: center bottom; }
+
+  /* Chat + map side by side on wide screens */
+  /* The map is a big background layer filling the chat area; messages float on top of it. */
+  .main-row { flex: 1; min-height: 0; position: relative; display: flex; margin: 10px 0 6px; }
+  .main-row #log { flex: 1; position: relative; z-index: 1; margin: 0; padding: 8px 6px; }
+  /* Big map pinned behind the whole page (full screen height), showing through the chat area. */
+  .app { position: relative; z-index: 0; }
+  .map-card {
+    position: fixed; left: 0; right: 0; top: 26px; bottom: 0; z-index: -1; pointer-events: none;
+    display: flex; justify-content: center;
+    background: radial-gradient(ellipse at 50% 55%, color-mix(in srgb, var(--gold-soft) 45%, transparent), transparent 70%);
+  }
+  .map-head, .map-close, .map-foot { display: none; }
+  #tnMap { height: 100%; width: min(100%, 900px); opacity: .42; transition: opacity .4s; }
+  /* When a district is highlighted the whole map comes forward a little */
+  body.map-hit #tnMap { opacity: .62; }
+  .map-src { position: fixed; left: 12px; bottom: 4px; z-index: 2; }
+  #mapBtn { display: none; }
+
+  /* Map drawing + motion */
+  .tn-land { fill: url(#landG); stroke: var(--maroon); stroke-width: 2; stroke-linejoin: round;
+             stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: drawLand 2.4s ease-out forwards; }
+  .tn-land-fill { opacity: 0; animation: fadeIn 1s 1.6s forwards; }
+  @keyframes drawLand { to { stroke-dashoffset: 0; } }
+  @keyframes fadeIn { to { opacity: 1; } }
+  .tn-sea { font: italic 600 11px "Hind Madurai", sans-serif; fill: var(--muted); opacity: .6; letter-spacing: .15em; }
+  .tn-wave { fill: none; stroke: var(--gold); stroke-width: 1.2; opacity: .35; stroke-dasharray: 4 6; animation: waves 6s linear infinite; }
+  @keyframes waves { to { stroke-dashoffset: -100; } }
+  .dist { cursor: pointer; }
+  .dist .dot { fill: var(--maroon); stroke: #fff; stroke-width: 1.4; transform-box: fill-box; transform-origin: center;
+               opacity: 0; animation: popIn .45s cubic-bezier(.2,1.7,.4,1) forwards; }
+  @keyframes popIn { from { opacity: 0; transform: scale(0); } to { opacity: 1; transform: scale(1); } }
+  .dist .lbl { font: 600 8.5px "Hind Madurai", sans-serif; fill: var(--ink); opacity: 0; pointer-events: none; transition: opacity .2s; }
+  .dist:hover .lbl, .dist.capital .lbl { opacity: .85; }
+  .dist:hover .dot { fill: var(--gold); }
+  .dist.capital .dot { fill: var(--gold); stroke: var(--maroon); stroke-width: 2; }
+  .dist .pulse { fill: none; stroke: var(--gold); stroke-width: 2.5; opacity: 0; transform-box: fill-box; transform-origin: center; }
+  .dist.hit .dot { fill: var(--gold); stroke: var(--maroon); stroke-width: 2; }
+  .dist.hit .lbl { opacity: 1; font-weight: 800; font-size: 11px; fill: var(--maroon); }
+  .dist.hit .pulse { animation: pulse 1.6s ease-out infinite; }
+  .dist.hit .pulse.p2 { animation-delay: .8s; }
+  @keyframes pulse { from { opacity: .9; transform: scale(1); } to { opacity: 0; transform: scale(4.5); } }
+  .arc { fill: none; stroke: var(--gold); stroke-width: 2.4; stroke-linecap: round; filter: drop-shadow(0 0 3px rgba(224,165,38,.8));
+         stroke-dasharray: 6 7; animation: arcFlow 1s linear infinite; }
+  @keyframes arcFlow { to { stroke-dashoffset: -26; } }
+  .arc-draw { animation: arcDraw .9s ease-out forwards, arcFlow 1s .9s linear infinite; }
+  @keyframes arcDraw { from { stroke-dasharray: 0 600; } to { stroke-dasharray: 6 7; } }
+  /* Real district borders */
+  /* Only opacity / colour / stroke are animated here: scaling SVG shapes left parts of the map unpainted. */
+  .dshape { stroke: #8e1b1b; stroke-width: .7; stroke-linejoin: round; opacity: 0;
+            animation: shapeIn .6s ease-out forwards; transition: fill .25s; }
+  @keyframes shapeIn { 0% { opacity: 0; stroke-width: 3; stroke: #f7dc8e; } 100% { opacity: 1; stroke-width: .7; stroke: #8e1b1b; } }
+  .dist:hover .dshape { fill: #fff3cf !important; }
+  .dist.hit .dshape { fill: #8e1b1b !important; opacity: 1; filter: url(#glowF);
+                      animation: hitBeat 1.4s ease-in-out infinite; }
+  @keyframes hitBeat { 0%, 100% { stroke: #f7dc8e; stroke-width: 1.2; } 50% { stroke: #ffffff; stroke-width: 2.6; } }
+  .dist.hit .lbl { fill: var(--maroon); paint-order: stroke; stroke: var(--card); stroke-width: 3px; font-size: 13px; }
+  /* Readable messages over the map */
+  .main-row .bot .bubble { background: color-mix(in srgb, var(--bot) 92%, transparent); backdrop-filter: blur(4px); }
+  .main-row .avatar { filter: drop-shadow(0 2px 3px rgba(0,0,0,.15)); }
+  .dist.capital .dshape { stroke-width: 1.1; }
+  .shapes .dist .dot { r: 2.2; }
+  .map-src { text-align: center; font-size: .66rem; color: var(--muted); opacity: .75; }
+  @media (prefers-reduced-motion: reduce) {
+    .dshape { animation: none !important; opacity: 1; }
+    .tn-land, .tn-land-fill, .dist .dot { animation: none; opacity: 1; stroke-dashoffset: 0; }
+    .tn-wave, .arc, .dist.hit .pulse { animation: none; }
+  }
+
+
+  /* Districts ribbon */
+  .districts {
+    margin-top: 10px; position: relative; overflow: hidden; border-radius: 18px; padding: 8px 0 6px;
+    background: linear-gradient(90deg, var(--maroon), var(--maroon-2));
+    box-shadow: var(--shadow);
+  }
+  .districts::before, .districts::after { /* soft fade at both edges */
+    content: ""; position: absolute; top: 0; bottom: 0; width: 40px; z-index: 2; pointer-events: none;
+  }
+  .districts::before { left: 0; background: linear-gradient(90deg, var(--maroon), transparent); }
+  .districts::after { right: 0; background: linear-gradient(270deg, var(--maroon-2), transparent); }
+  .d-head { display: flex; align-items: center; gap: 10px; padding: 0 16px 6px; position: relative; z-index: 3; }
+  .d-title { color: #fff; font: 800 .95rem "Baloo Thambi 2", sans-serif; letter-spacing: .02em; }
+  .d-title::before { content: "◆ "; color: var(--gold); }
+  .d-pin {
+    margin-left: auto; background: var(--gold); color: #2b1a12; font: 700 .82rem "Hind Madurai", sans-serif;
+    padding: 2px 10px; border-radius: 999px; animation: pinDrop .6s cubic-bezier(.2,1.6,.4,1);
+  }
+  @keyframes pinDrop { from { transform: translateY(-14px) scale(.6); opacity: 0; } }
+  .lane { overflow: hidden; padding: 3px 0; }
+  .track { display: flex; gap: 8px; width: max-content; animation: marquee 70s linear infinite; }
+  .lane.rev .track { animation-direction: reverse; animation-duration: 85s; }
+  .districts:hover .track { animation-play-state: paused; }
+  @keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+  .dchip {
+    flex: none; display: inline-flex; align-items: baseline; gap: 6px; cursor: pointer;
+    border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.10); color: #fff;
+    border-radius: 999px; padding: 3px 12px; font: 600 .85rem "Hind Madurai", sans-serif; white-space: nowrap;
+    transition: background .2s, transform .2s;
+  }
+  .dchip small { opacity: .7; font-weight: 500; font-size: .72rem; }
+  .dchip:hover { background: rgba(255,255,255,.22); }
+  .dchip.hit {
+    background: var(--gold); color: #2b1a12; border-color: var(--gold);
+    animation: glow 1.2s ease-in-out infinite alternate; transform: scale(1.06);
+  }
+  .dchip.hit small { opacity: .85; }
+  @keyframes glow { from { box-shadow: 0 0 0 0 rgba(247,220,142,.0); } to { box-shadow: 0 0 14px 3px rgba(247,220,142,.8); } }
+  @media (prefers-reduced-motion: reduce) { .track { animation: none; } .lane { overflow-x: auto; } }
+  @media (max-height: 720px), (max-width: 560px) { .lane.rev { display: none; } .d-head { padding-bottom: 4px; } }
+
+  /* Key form */
+  #keyForm {
+    margin-top: 12px; background: var(--card); border: 1px dashed var(--gold); border-radius: 16px; padding: 12px;
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  #keyForm[hidden] { display: none; }
+  #keyForm p { flex-basis: 100%; margin: 0; font-size: .9rem; color: var(--muted); }
+
+  /* Chat */
+  #log {
+    flex: 1; overflow-y: auto; margin: 12px 0 8px; padding: 4px 2px; min-height: 0;
+    display: flex; flex-direction: column; gap: 10px; scroll-behavior: smooth;
+  }
+  .row { display: flex; gap: 8px; align-items: flex-end; animation: pop .25s ease-out; }
+  @keyframes pop { from { opacity: 0; transform: translateY(6px); } }
+  .row.me { justify-content: flex-end; }
+  .avatar { width: 34px; height: 34px; flex: none; }
+  .bubble {
+    padding: 10px 14px; border-radius: 18px; max-width: min(78%, 560px); white-space: pre-wrap; word-wrap: break-word;
+    box-shadow: 0 2px 8px rgba(110,50,10,.06); font-size: 1.02rem; font-weight: 500;
+  }
+  /* Bold key details (names, district, department, numbers) */
+  .bubble strong { font-weight: 700; }
+  .bot .bubble strong { color: var(--maroon); }
+  .me .bubble { font-weight: 600; }
+  .bot .bubble { background: var(--bot); border: 1px solid var(--line); border-bottom-left-radius: 6px; }
+  .me .bubble { background: var(--me); color: var(--me-ink); border-bottom-right-radius: 6px; }
+  .sys { align-self: center; font-size: .85rem; color: var(--muted); background: var(--card); border: 1px solid var(--line); padding: 4px 12px; border-radius: 999px; }
+  .sys.err { color: var(--maroon-2); border-color: var(--maroon-2); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; justify-content: center; border-radius: 14px; }
+  .retry { border: 0; border-radius: 999px; padding: 4px 12px; background: var(--maroon); color: #fff; font: 700 .82rem "Hind Madurai", sans-serif; cursor: pointer; }
+  .replay { border: 0; background: transparent; cursor: pointer; color: var(--muted); font-size: .95rem; padding: 2px 4px; align-self: center; }
+  .replay:hover { color: var(--maroon); }
+
+  .ref-card {
+    margin-top: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: linear-gradient(120deg, var(--gold-soft), var(--card)); border: 1px solid var(--gold);
+    border-radius: 14px; padding: 8px 12px; white-space: normal;
+  }
+  .ref-card .lbl { font-size: .78rem; color: var(--muted); display: block; }
+  .ref-card code { font: 700 1.15rem/1.2 "Hind Madurai", ui-monospace, monospace; letter-spacing: .06em; color: var(--maroon); font-variant-numeric: tabular-nums; }
+  .ref-card .lbl { font-weight: 600; }
+  .ref-card button {
+    margin-left: auto; border: 0; border-radius: 999px; padding: 5px 12px; background: var(--maroon); color: #fff;
+    font: 700 .82rem "Hind Madurai", sans-serif; cursor: pointer;
+  }
+
+  .typing { display: inline-flex; gap: 4px; padding: 4px 2px; }
+  .typing i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: typing 1s infinite; }
+  .typing i:nth-child(2) { animation-delay: .15s; } .typing i:nth-child(3) { animation-delay: .3s; }
+  @keyframes typing { 0%, 60%, 100% { transform: translateY(0); opacity: .4; } 30% { transform: translateY(-4px); opacity: 1; } }
+
+  /* Quick actions */
+  .chips { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 8px; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 999px;
+    padding: 7px 14px; font: 700 .92rem "Hind Madurai", sans-serif; cursor: pointer; transition: transform .15s, border-color .15s;
+  }
+  .chip:hover { transform: translateY(-1px); border-color: var(--gold); }
+  .chip.sos { border-color: var(--maroon-2); color: var(--maroon-2); }
+
+  /* Dock: mic + text input */
+  .dock { flex: none; padding: 10px 0 4px; border-top: 1px solid var(--line); }
+  .dock-inner { display: flex; align-items: center; gap: 12px; }
+  #textForm { flex: 1; display: flex; gap: 8px; min-width: 0; }
+  input[type=text], input[type=password] {
+    flex: 1; min-width: 0; padding: 12px 16px; border-radius: 999px; border: 1px solid var(--line);
+    background: var(--card); color: var(--ink); font: inherit; outline: none;
+  }
+  input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px color-mix(in srgb, var(--gold) 25%, transparent); }
+  .send, #keyForm button {
+    border: 0; border-radius: 999px; padding: 0 18px; min-height: 46px; background: var(--ink); color: var(--bg);
+    font: 700 .95rem "Hind Madurai", sans-serif; cursor: pointer;
+  }
+  .mic-wrap { position: relative; width: 76px; height: 76px; flex: none; }
+  #mic {
+    position: relative; z-index: 1; width: 76px; height: 76px; border-radius: 50%; border: 0; cursor: pointer;
+    background: radial-gradient(circle at 35% 30%, var(--maroon-2), var(--maroon) 70%);
+    color: #fff; display: grid; place-items: center; box-shadow: 0 8px 22px rgba(142,27,27,.35);
+    transition: transform .15s;
+  }
+  #mic:hover { transform: scale(1.04); }
+  #mic:active { transform: scale(.96); }
+  #mic:disabled { opacity: .55; cursor: default; transform: none; }
+  #mic svg { width: 32px; height: 32px; }
+  .ring { position: absolute; inset: 0; border-radius: 50%; border: 3px solid var(--maroon-2); opacity: 0; }
+  body[data-state="listening"] .ring { animation: ring 1.5s ease-out infinite; }
+  body[data-state="listening"] .ring:nth-child(2) { animation-delay: .5s; }
+  body[data-state="listening"] .ring:nth-child(3) { animation-delay: 1s; }
+  @keyframes ring { from { transform: scale(1); opacity: .7; } to { transform: scale(1.8); opacity: 0; } }
+  body[data-state="thinking"] #mic { background: radial-gradient(circle at 35% 30%, var(--gold), #b9801a 70%); }
+  .live { min-height: 1.4em; text-align: center; color: var(--muted); font-size: .9rem; margin-top: 4px; }
+
+  footer.foot { text-align: center; color: var(--muted); font-size: .78rem; padding: 6px 0 2px; }
+  footer.foot b { color: var(--maroon-2); }
+
+  /* Short screens: compact banner so the chat gets the room */
+  @media (max-height: 720px) {
+    .mascot { width: 64px; height: 64px; }
+    .hero { padding: 8px 14px; gap: 12px; }
+    .hero-text p { display: none; }
+    .pill { margin-top: 4px; }
+    header.top { padding: 8px 0 6px; }
+    .foot { display: none; }
+  }
+  @media (max-width: 560px) {
+    .tools { width: 100%; justify-content: space-between; }
+    .chip { padding: 8px 14px; }            /* bigger touch targets */
+    button, .chip { -webkit-tap-highlight-color: transparent; }
+    .mascot { width: 56px; height: 56px; }
+    .hero { padding: 8px 12px; gap: 10px; border-radius: 18px; }
+    .hero-text h2 { margin: 0; }
+    .pill { margin-top: 2px; padding: 2px 10px; font-size: .78rem; }
+    .districts { margin-top: 8px; padding: 5px 0 3px; }
+    .d-title { font-size: .82rem; }
+    .foot { display: none; }
+    .chips { padding-bottom: 6px; }
+    .dock { padding-top: 6px; }
+    #log { margin: 8px 0 6px; }
+    .hero-text h2 { font-size: 1rem; }
+    .hero-text p { display: none; }
+    .brand h1 { font-size: 1.2rem; }
+    .brand .logo { width: 44px; height: 44px; }
+    .brand .logo.photo { width: 50px; height: 50px; }
+    .mic-wrap, #mic { width: 64px; height: 64px; }
+    .send { padding: 0 14px; }
+    .bubble { max-width: 86%; }
+  }
+</style>
+</head>
+<body data-state="idle">
+
+<!-- Mango-leaf thoranam -->
+<svg class="thoranam" viewBox="0 0 800 26" preserveAspectRatio="none" aria-hidden="true">
+  <defs>
+    <pattern id="leaf" width="40" height="26" patternUnits="userSpaceOnUse">
+      <path d="M0 2 H40" stroke="#c98a1a" stroke-width="2"/>
+      <path d="M20 2 C 12 8, 12 18, 20 25 C 28 18, 28 8, 20 2 Z" fill="#2f7d3b"/>
+      <path d="M20 4 V 23" stroke="#a6d38f" stroke-width="1"/>
+      <circle cx="0" cy="3" r="2.5" fill="#e0a526"/>
+    </pattern>
+  </defs>
+  <rect width="800" height="26" fill="url(#leaf)"/>
+</svg>
+
+<div class="app">
+  <header class="top">
+    <div class="brand">
+      <!-- Office logo slot: put an official, authorised logo at assets/office-logo.png to show it here -->
+      <div class="logo" id="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34"><g fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round">
+          <circle cx="24" cy="24" r="3" fill="#fff"/><path d="M24 9c8 0 15 7 15 15M24 39c-8 0-15-7-15-15M9 24c0-8 7-15 15-15M39 24c0 8-7 15-15 15"/>
+          <circle cx="24" cy="9" r="2" fill="#f7dc8e" stroke="none"/><circle cx="39" cy="24" r="2" fill="#f7dc8e" stroke="none"/>
+          <circle cx="24" cy="39" r="2" fill="#f7dc8e" stroke="none"/><circle cx="9" cy="24" r="2" fill="#f7dc8e" stroke="none"/></g></svg>
+      </div>
+      <div>
+        <h1>மக்கள் உதவி <span class="badge">🤖 AI</span></h1>
+        <div class="sub" data-i18n="sub">முதலமைச்சர் அலுவலக குடிமக்கள் சேவை</div>
+      </div>
+    </div>
+    <div class="tools">
+      <div class="seg" role="group" aria-label="Language">
+        <button data-lang="ta-IN" aria-pressed="true">தமிழ்</button>
+        <button data-lang="en-IN" aria-pressed="false">English</button>
+      </div>
+      <button class="icon-btn" id="mapBtn" type="button" title="Tamil Nadu map" aria-label="Show Tamil Nadu map">🗺️</button>
+      <button class="icon-btn" id="speakBtn" aria-pressed="true" title="Speak replies">🔊</button>
+    </div>
+  </header>
+
+  <section class="hero">
+    <!-- Original mascot "Udhavi" (help-desk helper with headset) -->
+    <svg class="mascot" viewBox="0 0 120 120" aria-hidden="true">
+      <defs>
+        <radialGradient id="bgG" cx="40%" cy="35%"><stop offset="0" stop-color="#ffe7a3"/><stop offset="1" stop-color="#e0a526"/></radialGradient>
+        <radialGradient id="faceG" cx="45%" cy="40%"><stop offset="0" stop-color="#e9b48a"/><stop offset="1" stop-color="#c98b5e"/></radialGradient>
+      </defs>
+      <circle cx="60" cy="60" r="56" fill="url(#bgG)"/>
+      <circle cx="60" cy="60" r="56" fill="none" stroke="#8e1b1b" stroke-width="3" stroke-dasharray="2 7" opacity=".5"/>
+      <g class="bob">
+        <!-- shirt -->
+        <path d="M26 112 C 30 90, 46 84, 60 84 C 74 84, 90 90, 94 112 Z" fill="#8e1b1b"/>
+        <path d="M52 85 L60 96 L68 85" fill="#fff6e2"/>
+        <!-- neck + face -->
+        <rect x="53" y="72" width="14" height="14" rx="6" fill="#c98b5e"/>
+        <ellipse cx="60" cy="54" rx="25" ry="27" fill="url(#faceG)"/>
+        <!-- hair -->
+        <path d="M35 50 C 34 30, 48 22, 61 23 C 76 23, 87 32, 85 50 C 80 40, 72 35, 62 36 C 52 36, 42 40, 35 50 Z" fill="#2b1a12"/>
+        <!-- jasmine string -->
+        <g fill="#fff"><circle cx="80" cy="36" r="2.6"/><circle cx="83" cy="41" r="2.6"/><circle cx="85" cy="46" r="2.6"/></g>
+        <!-- ears -->
+        <ellipse cx="35" cy="56" rx="4" ry="6" fill="#c98b5e"/><ellipse cx="85" cy="56" rx="4" ry="6" fill="#c98b5e"/>
+        <!-- eyes -->
+        <ellipse class="eye" cx="50" cy="54" rx="3.4" ry="4.2" fill="#2b1a12"/>
+        <ellipse class="eye" cx="70" cy="54" rx="3.4" ry="4.2" fill="#2b1a12"/>
+        <circle cx="51.2" cy="52.6" r="1.1" fill="#fff"/><circle cx="71.2" cy="52.6" r="1.1" fill="#fff"/>
+        <path d="M45 46 q5 -3 10 0 M65 46 q5 -3 10 0" stroke="#2b1a12" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+        <!-- cheeks -->
+        <circle cx="44" cy="64" r="4" fill="#e86a5a" opacity=".35"/><circle cx="76" cy="64" r="4" fill="#e86a5a" opacity=".35"/>
+        <!-- mouth -->
+        <path class="mouth-smile" d="M51 66 q9 8 18 0" stroke="#6b1d12" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+        <ellipse class="mouth-talk" cx="60" cy="68" rx="6" ry="4.5" fill="#6b1d12"/>
+        <!-- headset -->
+        <path d="M33 56 C 33 30, 87 30, 87 56" stroke="#2b1a12" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+        <rect x="28" y="50" width="9" height="14" rx="4" fill="#3a2a22"/><rect x="83" y="50" width="9" height="14" rx="4" fill="#3a2a22"/>
+        <path d="M33 63 C 34 72, 42 74, 50 72" stroke="#3a2a22" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+        <circle cx="51" cy="72" r="2.8" fill="#e0a526"/>
+      </g>
+    </svg>
+    <div class="hero-text">
+      <h2 data-i18n="heroTitle">வணக்கம்! நான் உதவி 🙏</h2>
+      <p data-i18n="heroSub">திட்ட விவரம் தெரிஞ்சுக்கலாம், புகார் பதிவு பண்ணலாம், புகார் நிலையும் பாக்கலாம்.</p>
+      <div class="pill"><span class="dot"></span><span id="stateText">தயாரா இருக்கேன்</span></div>
+    </div>
+  </section>
+
+  <!-- Motion graphic: the 38 districts of Tamil Nadu -->
+  <section class="districts" aria-label="Tamil Nadu districts">
+    <div class="d-head">
+      <span class="d-title" data-i18n="dTitle">தமிழ்நாட்டின் 38 மாவட்டங்கள்</span>
+      <span class="d-pin" id="dPin" hidden></span>
+    </div>
+    <div class="lane"><div class="track" id="lane1"></div></div>
+    <div class="lane rev"><div class="track" id="lane2"></div></div>
+  </section>
+
+  <form id="keyForm" hidden>
+    <p data-i18n="keyNote">உதவியாளரை ஆன் பண்ண, aistudio.google.com/apikey-ல இருந்து உங்க இலவச Gemini API key-ஐ இங்க paste பண்ணுங்க. இது இந்த கம்ப்யூட்டர்ல மட்டும் தான் சேமிக்கப்படும்.</p>
+    <input id="keyInput" type="password" placeholder="Gemini API key (AIza…)" autocomplete="off">
+    <button data-i18n="keySave">Save key</button>
+  </form>
+
+  <div class="main-row">
+    <div id="log" aria-live="polite"></div>
+    <!-- Animated Tamil Nadu map (stylised outline; districts at their real latitude/longitude) -->
+    <aside class="map-card" id="mapCard" aria-label="Tamil Nadu map">
+      <div class="map-head">
+        <span class="map-title" data-i18n="mapTitle">தமிழ்நாடு வரைபடம்</span>
+        <button class="map-close" id="mapClose" type="button" aria-label="Close map">✕</button>
+      </div>
+      <svg id="tnMap" viewBox="0 0 360 470" role="img" aria-label="Tamil Nadu districts map"></svg>
+      <div class="map-foot" id="mapFoot"></div>
+      <div class="map-src" id="mapSrc"></div>
+    </aside>
+  </div>
+
+  <div class="dock">
+    <div class="chips" id="chips"></div>
+    <div class="dock-inner">
+      <div class="mic-wrap">
+        <span class="ring"></span><span class="ring"></span><span class="ring"></span>
+        <button id="mic" aria-label="Tap and speak">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v4M8 21h8"/></svg>
+        </button>
+      </div>
+      <form id="textForm">
+        <input id="text" type="text" autocomplete="off" data-i18n-ph="typeHere" placeholder="இங்க type பண்ணுங்க…">
+        <button class="send" data-i18n="send">அனுப்பு</button>
+      </form>
+    </div>
+    <div class="live" id="live"></div>
+    <footer class="foot" data-i18n-html="foot">இது ஒரு AI உதவியாளர், உண்மையான நபர் அல்ல. அவசர உதவிக்கு <b>112</b> அழைக்கவும். Aadhaar, OTP, வங்கி விவரங்களை பகிர வேண்டாம்.</footer>
+  </div>
+</div>
+
+<!-- Small avatar reused in chat bubbles -->
+<template id="avatarTpl">
+  <svg class="avatar" viewBox="0 0 120 120" aria-hidden="true">
+    <circle cx="60" cy="60" r="56" fill="#e0a526"/>
+    <ellipse cx="60" cy="62" rx="30" ry="32" fill="#d39a6c"/>
+    <path d="M30 56 C 29 32, 46 24, 61 25 C 78 25, 91 35, 90 56 C 84 44, 74 40, 62 40 C 50 40, 38 44, 30 56 Z" fill="#2b1a12"/>
+    <ellipse cx="49" cy="62" rx="4.5" ry="5.5" fill="#2b1a12"/><ellipse cx="71" cy="62" rx="4.5" ry="5.5" fill="#2b1a12"/>
+    <path d="M49 76 q11 9 22 0" stroke="#6b1d12" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+    <path d="M28 62 C 28 30, 92 30, 92 62" stroke="#2b1a12" stroke-width="5" fill="none"/>
+  </svg>
+</template>
+
+<script>
+// ---------- UI text in both languages ----------
+const T = {
+  "ta-IN": {
+    sub: "முதலமைச்சர் அலுவலக குடிமக்கள் சேவை",
+    heroTitle: "வணக்கம்! நான் உதவி 🙏",
+    heroSub: "திட்ட விவரம் தெரிஞ்சுக்கலாம், புகார் பதிவு பண்ணலாம், புகார் நிலையும் பாக்கலாம்.",
+    idle: "தயாரா இருக்கேன், மைக்கை தட்டுங்க", listening: "கேட்டுக்கிட்டு இருக்கேன்…", thinking: "யோசிக்கிறேன்…", speaking: "பேசிக்கிட்டு இருக்கேன்…",
+    typeHere: "இங்க type பண்ணுங்க…", send: "அனுப்பு", keySave: "Key சேமி",
+    keyNote: "உதவியாளரை ஆன் பண்ண, aistudio.google.com/apikey-ல இருந்து உங்க இலவச Gemini API key-ஐ இங்க paste பண்ணுங்க. இது இந்த கம்ப்யூட்டர்ல மட்டும் தான் சேமிக்கப்படும்.",
+    foot: "இது ஒரு AI உதவியாளர், உண்மையான நபர் அல்ல. அவசர உதவிக்கு <b>112</b> அழைக்கவும். Aadhaar, OTP, வங்கி விவரங்களை பகிர வேண்டாம்.",
+    refLbl: "உங்க புகார் எண்", copy: "Copy", copied: "Copied ✓", keySaved: "Key சேமிச்சாச்சு! இப்போ மைக்கை தட்டி பேசுங்க.",
+    noMic: "மைக் Chrome / Edge-ல மட்டும் வேலை செய்யும். Type பண்ணலாம்.", micErr: "மைக் பிரச்சனை: ",
+    chips: [["📝 புகார் பதிவு", "நான் ஒரு புகார் பதிவு பண்ணணும்"], ["📋 திட்ட விவரம்", "அரசுத் திட்டங்கள் பத்தி சொல்லுங்க"],
+            ["🔎 புகார் நிலை", "என் புகாரோட நிலை தெரிஞ்சுக்கணும்"], ["💧 தண்ணீர் பிரச்சனை", "எங்க ஏரியால தண்ணி வரல"],
+            ["⚡ கரண்ட் பிரச்சனை", "எங்க தெருவுல கரண்ட் இல்ல"], ["🚨 அவசரம் 112", "SOS"]],
+    sos: "அவசரம்னா உடனே 112-க்கு கால் பண்ணுங்க. ஆம்புலன்ஸ் 108, போலீஸ் 100.",
+    dTitle: "தமிழ்நாட்டின் 38 மாவட்டங்கள்",
+    mapTitle: "தமிழ்நாடு வரைபடம்", mapHint: "ஒரு மாவட்டத்தை தட்டுங்க",
+    retry: "மீண்டும் முயற்சி", busyMsg: "இப்போ கொஞ்சம் busy-யா இருக்கு. ஒரு நிமிஷம் கழிச்சு மீண்டும் முயற்சி பண்ணுங்க."
+  },
+  "en-IN": {
+    sub: "Citizen services · Chief Minister's Office",
+    heroTitle: "Vanakkam! I'm Udhavi 🙏",
+    heroSub: "Ask about government schemes, register a complaint, or check its status.",
+    idle: "Ready. Tap the mic", listening: "Listening…", thinking: "Thinking…", speaking: "Speaking…",
+    typeHere: "Type here…", send: "Send", keySave: "Save key",
+    keyNote: "To switch the assistant on, paste your free Gemini API key from aistudio.google.com/apikey. It is saved only on this computer.",
+    foot: "This is an AI assistant, not a real person. For emergencies call <b>112</b>. Never share Aadhaar, OTP or bank details.",
+    refLbl: "Your complaint number", copy: "Copy", copied: "Copied ✓", keySaved: "Key saved! Tap the mic and speak.",
+    noMic: "Voice input needs Chrome or Edge. You can still type.", micErr: "Mic problem: ",
+    chips: [["📝 Register complaint", "I want to register a complaint"], ["📋 Scheme info", "Tell me about government schemes"],
+            ["🔎 Complaint status", "I want to check my complaint status"], ["💧 Water problem", "There is no water supply in my area"],
+            ["⚡ Power cut", "There is no electricity in my street"], ["🚨 Emergency 112", "SOS"]],
+    sos: "In an emergency, call 112 right away. Ambulance 108, Police 100.",
+    dTitle: "38 districts of Tamil Nadu",
+    mapTitle: "Tamil Nadu map", mapHint: "Tap a district",
+    retry: "Try again", busyMsg: "It's a bit busy right now. Please wait a minute and try again."
+  }
+};
+
+const $ = id => document.getElementById(id);
+const log = $("log"), mic = $("mic"), live = $("live");
+let lang = "ta-IN";
+let speakOn = true;
+let sessionId = null, busy = false, state = "idle";
+let greeted = false, greetingRow = null;
+let greetings = {
+  "ta-IN": "வணக்கம்! நாங்க **முதலமைச்சர் அலுவலகத்துல** இருந்து பேசுறோம். சொல்லுங்க, உங்களுக்கு என்ன உதவி வேணும்?",
+  "en-IN": "Vanakkam! We're speaking from the **Chief Minister's office**. How can we help you?"
+};
+
+try { const saved = localStorage.getItem("mu-lang"); if (saved && T[saved]) lang = saved; } catch {}
+
+function setState(s) {
+  state = s;
+  document.body.dataset.state = s;
+  $("stateText").textContent = T[lang][s];
+}
+
+function applyLang() {
+  document.documentElement.lang = lang.slice(0, 2);
+  document.querySelectorAll(".seg button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
+  document.querySelectorAll("[data-i18n]").forEach(el => el.textContent = T[lang][el.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-html]").forEach(el => el.innerHTML = T[lang][el.dataset.i18nHtml]);
+  document.querySelectorAll("[data-i18n-ph]").forEach(el => el.placeholder = T[lang][el.dataset.i18nPh]);
+  const chips = $("chips"); chips.innerHTML = "";
+  T[lang].chips.forEach(([label, msg]) => {
+    const c = document.createElement("button");
+    c.className = "chip" + (msg === "SOS" ? " sos" : "");
+    c.textContent = label;
+    c.onclick = () => {
+      if (msg === "SOS") { addRow(T[lang].sos, "bot"); speak(T[lang].sos); return; }
+      send(msg);
+    };
+    chips.appendChild(c);
+  });
+  setState(state);
+  if (!sessionId) showGreeting();
+  // Map labels follow the language
+  document.querySelectorAll("#tnMap .dist").forEach(g => {
+    const d = DISTRICTS.find(x => x[1] === g.dataset.en);
+    if (d) g.querySelector(".lbl").textContent = lang === "ta-IN" ? d[0] : d[1];
+  });
+}
+
+// ---------- chat rendering ----------
+function scrollDown() { log.scrollTop = log.scrollHeight; }
+
+function addSys(text, err, retryText) {
+  const d = document.createElement("div");
+  d.className = "sys" + (err ? " err" : "");
+  d.textContent = text;
+  if (retryText) {
+    const b = document.createElement("button");
+    b.className = "retry"; b.type = "button"; b.textContent = T[lang].retry;
+    b.onclick = () => { d.remove(); send(retryText, true); };
+    d.appendChild(b);
+  }
+  log.appendChild(d); scrollDown();
+}
+
+// ---------- Tamil Nadu districts motion graphic ----------
+// [Tamil, English, extra spellings people use]
+const DISTRICTS = [
+  ["அரியலூர்", "Ariyalur"], ["செங்கல்பட்டு", "Chengalpattu"], ["சென்னை", "Chennai", "Madras"],
+  ["கோயம்புத்தூர்", "Coimbatore", "கோவை", "Kovai"], ["கடலூர்", "Cuddalore"], ["தருமபுரி", "Dharmapuri", "தர்மபுரி"],
+  ["திண்டுக்கல்", "Dindigul"], ["ஈரோடு", "Erode"], ["கள்ளக்குறிச்சி", "Kallakurichi"],
+  ["காஞ்சிபுரம்", "Kancheepuram", "Kanchipuram", "காஞ்சி"], ["கன்னியாகுமரி", "Kanniyakumari", "Kanyakumari", "நாகர்கோவில்"],
+  ["கரூர்", "Karur"], ["கிருஷ்ணகிரி", "Krishnagiri"], ["மதுரை", "Madurai"], ["மயிலாடுதுறை", "Mayiladuthurai"],
+  ["நாகப்பட்டினம்", "Nagapattinam", "நாகை"], ["நாமக்கல்", "Namakkal"], ["நீலகிரி", "Nilgiris", "ஊட்டி", "Ooty"],
+  ["பெரம்பலூர்", "Perambalur"], ["புதுக்கோட்டை", "Pudukkottai"], ["இராமநாதபுரம்", "Ramanathapuram", "ராமநாதபுரம்"],
+  ["இராணிப்பேட்டை", "Ranipet", "ராணிப்பேட்டை"], ["சேலம்", "Salem"], ["சிவகங்கை", "Sivaganga"], ["தென்காசி", "Tenkasi"],
+  ["தஞ்சாவூர்", "Thanjavur", "தஞ்சை", "Tanjore"], ["தேனி", "Theni"], ["தூத்துக்குடி", "Thoothukudi", "Tuticorin"],
+  ["திருச்சிராப்பள்ளி", "Tiruchirappalli", "திருச்சி", "Trichy"], ["திருநெல்வேலி", "Tirunelveli", "நெல்லை"],
+  ["திருப்பத்தூர்", "Tirupathur"], ["திருப்பூர்", "Tiruppur"], ["திருவள்ளூர்", "Tiruvallur"],
+  ["திருவண்ணாமலை", "Tiruvannamalai"], ["திருவாரூர்", "Tiruvarur"], ["வேலூர்", "Vellore"],
+  ["விழுப்புரம்", "Viluppuram", "Villupuram"], ["விருதுநகர்", "Virudhunagar"]
+];
+
+function buildDistricts() {
+  const half = Math.ceil(DISTRICTS.length / 2);
+  [[$("lane1"), DISTRICTS.slice(0, half)], [$("lane2"), DISTRICTS.slice(half)]].forEach(([lane, list]) => {
+    lane.innerHTML = "";
+    // Two copies back to back make the loop seamless.
+    for (let copy = 0; copy < 2; copy++) list.forEach(d => {
+      const c = document.createElement("button");
+      c.type = "button"; c.className = "dchip"; c.dataset.en = d[1];
+      if (copy) c.setAttribute("aria-hidden", "true"), c.tabIndex = -1;
+      c.innerHTML = "<span></span><small></small>";
+      c.querySelector("span").textContent = d[0];
+      c.querySelector("small").textContent = d[1];
+      c.onclick = () => { const t = $("text"); t.value = (lang === "ta-IN" ? d[0] + " மாவட்டம் - " : d[1] + " district - "); t.focus(); spotlight(d); };
+      lane.appendChild(c);
+    });
+  });
+}
+
+// ---------- Animated Tamil Nadu map ----------
+// District headquarters, approximate [latitude, longitude].
+const COORDS = {
+  Ariyalur: [11.14, 79.08], Chengalpattu: [12.69, 79.98], Chennai: [13.08, 80.27], Coimbatore: [11.02, 76.96],
+  Cuddalore: [11.75, 79.75], Dharmapuri: [12.13, 78.16], Dindigul: [10.36, 77.98], Erode: [11.34, 77.72],
+  Kallakurichi: [11.74, 78.96], Kancheepuram: [12.83, 79.70], Kanniyakumari: [8.18, 77.41], Karur: [10.96, 78.08],
+  Krishnagiri: [12.52, 78.21], Madurai: [9.93, 78.12], Mayiladuthurai: [11.10, 79.65], Nagapattinam: [10.77, 79.84],
+  Namakkal: [11.22, 78.17], Nilgiris: [11.41, 76.70], Perambalur: [11.23, 78.88], Pudukkottai: [10.38, 78.82],
+  Ramanathapuram: [9.37, 78.83], Ranipet: [12.93, 79.33], Salem: [11.66, 78.15], Sivaganga: [9.85, 78.48],
+  Tenkasi: [8.96, 77.30], Thanjavur: [10.79, 79.14], Theni: [10.01, 77.48], Thoothukudi: [8.76, 78.13],
+  Tiruchirappalli: [10.79, 78.70], Tirunelveli: [8.71, 77.76], Tirupathur: [12.50, 78.57], Tiruppur: [11.11, 77.34],
+  Tiruvallur: [13.14, 79.91], Tiruvannamalai: [12.23, 79.07], Tiruvarur: [10.77, 79.64], Vellore: [12.92, 79.13],
+  Viluppuram: [11.94, 79.49], Virudhunagar: [9.58, 77.96]
+};
+// Simplified state outline, [longitude, latitude], clockwise from Pulicat in the north-east.
+const OUTLINE = [
+  [80.33,13.56],[80.05,13.52],[79.72,13.36],[79.40,13.25],[79.05,13.08],[78.75,12.98],[78.48,12.90],[78.25,12.98],
+  [77.95,12.84],[77.70,12.72],[77.52,12.48],[77.45,12.22],[77.62,12.02],[77.38,11.86],[77.05,11.84],[76.75,11.78],
+  [76.45,11.66],[76.24,11.47],[76.36,11.22],[76.62,10.98],[76.82,10.80],[76.86,10.52],[77.06,10.30],[77.22,10.08],
+  [77.18,9.78],[77.30,9.50],[77.16,9.18],[77.24,8.86],[77.14,8.52],[77.30,8.24],[77.54,8.08],[77.80,8.20],
+  [78.08,8.50],[78.16,8.80],[78.38,9.06],[78.62,9.14],[78.92,9.24],[79.30,9.28],[79.02,9.48],[78.98,9.70],
+  [79.12,9.98],[79.30,10.28],[79.86,10.29],[79.86,10.62],[79.85,10.95],[79.84,11.30],[79.76,11.62],[79.80,11.95],
+  [79.95,12.20],[80.12,12.48],[80.22,12.78],[80.29,13.06],[80.32,13.30]
+];
+const NS = "http://www.w3.org/2000/svg";
+// Projection; replaced by the one stored with the real district borders once they load.
+let project = (lat, lon) => [(lon - 76.05) * 78 + 4, (13.75 - lat) * 78 + 4];
+let mapArc = null;
+// District fill tints (warm, alternating so neighbours are easy to tell apart)
+const TINTS = ["#f7dc8e", "#f2c66d", "#eeb25a", "#f5d27f", "#e9a94b", "#f0bf6a"];
+
+// Real borders: assets/tn-districts.json (37 districts; Mayiladuthurai, formed in Dec 2020, is shown as a
+// point inside the former Nagapattinam area because the source data predates it).
+async function buildRealMap() {
+  const r = await fetch("assets/tn-districts.json");
+  if (!r.ok) throw new Error("no map data");
+  const data = await r.json();
+  const p = data.projection;
+  project = (lat, lon) => [(lon - p.lon0) * p.kx + p.pad, (p.lat0 - lat) * p.ky + p.pad];
+  const svg = $("tnMap");
+  svg.setAttribute("viewBox", data.viewBox.join(" "));
+  svg.innerHTML = "";
+  const defs = el("defs", {}, svg);
+  const glow = el("filter", { id: "glowF", x: "-50%", y: "-50%", width: "200%", height: "200%" }, defs);
+  el("feGaussianBlur", { stdDeviation: "3", result: "b" }, glow);
+  const merge = el("feMerge", {}, glow);
+  el("feMergeNode", { in: "b" }, merge); el("feMergeNode", { in: "SourceGraphic" }, merge);
+
+  const W = data.viewBox[2];
+  const sea = el("text", { x: W - 18, y: "300", class: "tn-sea", transform: `rotate(-80 ${W - 18} 300)` }, svg);
+  sea.textContent = "BAY OF BENGAL";
+  for (let i = 0; i < 3; i++)
+    el("path", { class: "tn-wave", d: `M${W - 40 + i * 10} 110 q 8 30 0 60 q -8 30 0 60 q 8 30 0 60`, style: `animation-delay:${-i * 1.5}s` }, svg);
+
+  const shapes = el("g", { class: "shapes" }, svg);
+  const dots = el("g", { class: "dots" }, svg);
+  mapArc = el("path", { class: "arc", d: "", opacity: "0" }, svg);
+
+  // North to south, so the state "fills in" like a wave
+  const order = DISTRICTS.slice().sort((a, b) => COORDS[b[1]][0] - COORDS[a[1]][0]);
+  order.forEach((d, i) => {
+    const en = d[1];
+    const delay = (0.25 + i * 0.06).toFixed(2) + "s";
+    const pathD = data.districts[en];
+    const grp = el("g", { class: "dist" + (en === "Chennai" ? " capital" : "") + (pathD ? "" : " nopoly"),
+                          "data-en": en, tabindex: "0", role: "button" }, pathD ? shapes : dots);
+    el("title", {}, grp).textContent = d[0] + " · " + d[1];
+    if (pathD) el("path", { class: "dshape", d: pathD, style: `fill:${TINTS[i % TINTS.length]};animation-delay:${delay}` }, grp);
+    const [x, y] = project(...COORDS[en]);
+    el("circle", { class: "pulse", cx: x, cy: y, r: 5 }, grp);
+    el("circle", { class: "pulse p2", cx: x, cy: y, r: 5 }, grp);
+    el("circle", { class: "dot", cx: x, cy: y, r: en === "Chennai" ? 4.5 : 2.6, style: `animation-delay:${delay}` }, grp);
+    const t = el("text", { class: "lbl", x: x + 6, y: y + 3 }, grp);
+    t.textContent = lang === "ta-IN" ? d[0] : d[1];
+    if (x > W - 80) { t.setAttribute("x", x - 6); t.setAttribute("text-anchor", "end"); }
+    const pick = () => { const box = $("text"); box.value = (lang === "ta-IN" ? d[0] + " மாவட்டம் - " : d[1] + " district - "); spotlight(d); };
+    grp.addEventListener("click", pick);
+    grp.addEventListener("keydown", e => { if (e.key === "Enter") pick(); });
+  });
+  $("mapSrc").textContent = "Map data: Guneet Narula, MIT License";
+}
+
+function el(tag, attrs, parent) {
+  const n = document.createElementNS(NS, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(n);
+  return n;
+}
+
+function buildMap() {
+  const svg = $("tnMap");
+  svg.innerHTML = "";
+  const defs = el("defs", {}, svg);
+  const g = el("linearGradient", { id: "landG", x1: "0", y1: "0", x2: "0", y2: "1" }, defs);
+  el("stop", { offset: "0", "stop-color": "#f7dc8e", "stop-opacity": ".85" }, g);
+  el("stop", { offset: "1", "stop-color": "#e9a94b", "stop-opacity": ".55" }, g);
+  // Sea labels and drifting waves on the east coast
+  const sea = el("text", { x: "300", y: "330", class: "tn-sea", transform: "rotate(-80 300 330)" }, svg);
+  sea.textContent = "BAY OF BENGAL";
+  for (let i = 0; i < 4; i++)
+    el("path", { class: "tn-wave", d: `M${300 + i * 12} 120 q 8 30 0 60 q -8 30 0 60 q 8 30 0 60`, style: `animation-delay:${-i * 1.5}s` }, svg);
+  const pts = OUTLINE.map(([lon, lat]) => project(lat, lon).map(v => v.toFixed(1)).join(",")).join(" ");
+  el("polygon", { points: pts, class: "tn-land-fill", fill: "url(#landG)" }, svg);
+  el("polygon", { points: pts, class: "tn-land", fill: "none" }, svg);
+  mapArc = el("path", { class: "arc", d: "", opacity: "0" }, svg);
+  // Districts pop in one by one, north to south
+  const order = DISTRICTS.slice().sort((a, b) => COORDS[b[1]][0] - COORDS[a[1]][0]);
+  order.forEach((d, i) => {
+    const [x, y] = project(...COORDS[d[1]]);
+    const grp = el("g", { class: "dist" + (d[1] === "Chennai" ? " capital" : ""), "data-en": d[1], tabindex: "0", role: "button" }, svg);
+    el("title", {}, grp).textContent = d[0] + " · " + d[1];
+    el("circle", { class: "pulse", cx: x, cy: y, r: 5 }, grp);
+    el("circle", { class: "pulse p2", cx: x, cy: y, r: 5 }, grp);
+    el("circle", { class: "dot", cx: x, cy: y, r: d[1] === "Chennai" ? 6 : 4.2, style: `animation-delay:${1.2 + i * 0.05}s` }, grp);
+    const t = el("text", { class: "lbl", x: x + 7, y: y + 3 }, grp);
+    t.textContent = lang === "ta-IN" ? d[0] : d[1];
+    if (x > 280) { t.setAttribute("x", x - 7); t.setAttribute("text-anchor", "end"); }
+    const pick = () => { const box = $("text"); box.value = (lang === "ta-IN" ? d[0] + " மாவட்டம் - " : d[1] + " district - "); spotlight(d); };
+    grp.addEventListener("click", pick);
+    grp.addEventListener("keydown", e => { if (e.key === "Enter") pick(); });
+  });
+}
+
+function mapHighlight(d) {
+  const svg = $("tnMap");
+  svg.querySelectorAll(".dist.hit").forEach(n => n.classList.remove("hit"));
+  const node = svg.querySelector('.dist[data-en="' + d[1] + '"]');
+  if (!node) return;
+  node.classList.add("hit");
+  document.body.classList.add("map-hit");
+  svg.appendChild(node);  // bring to front
+  $("mapFoot").textContent = "📍 " + (lang === "ta-IN" ? d[0] + " மாவட்டம்" : d[1] + " district");
+  // Glowing arc from the capital to the district
+  const [x1, y1] = project(...COORDS.Chennai), [x2, y2] = project(...COORDS[d[1]]);
+  if (d[1] === "Chennai") { mapArc.setAttribute("opacity", "0"); return; }
+  const mx = (x1 + x2) / 2 + (y2 - y1) * 0.25, my = (y1 + y2) / 2 - (x2 - x1) * 0.25;
+  mapArc.setAttribute("d", `M${x1},${y1} Q${mx},${my} ${x2},${y2}`);
+  mapArc.setAttribute("opacity", "1");
+  mapArc.classList.remove("arc-draw"); void mapArc.getBBox(); mapArc.classList.add("arc-draw");
+}
+
+function spotlight(d) {
+  mapHighlight(d);
+  document.querySelectorAll(".dchip.hit").forEach(c => c.classList.remove("hit"));
+  document.querySelectorAll('.dchip[data-en="' + d[1] + '"]').forEach(c => c.classList.add("hit"));
+  const pin = $("dPin");
+  pin.hidden = false;
+  pin.textContent = "📍 " + (lang === "ta-IN" ? d[0] : d[1]);
+  pin.style.animation = "none"; void pin.offsetWidth; pin.style.animation = "";  // replay the drop
+}
+
+function findDistrict(text) {
+  const low = text.toLowerCase();
+  return DISTRICTS.find(d => d.some(name => low.includes(name.toLowerCase())));
+}
+
+// **bold** support: escape everything first, then turn **x** into <strong>x</strong>. Nothing else is allowed.
+const plain = t => t.replace(/\*\*/g, "");
+function setRich(el, text) {
+  const esc = text.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  el.innerHTML = esc.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>").replace(/\*\*/g, "");
+}
+
+function findRef(text) {
+  text = plain(text).replace(/hyphen/gi, "-");
+  const m = text.replace(/[\s.]/g, "").toUpperCase().match(/TNCM-?(\d{8})-?(\d{4})/);
+  return m ? `TNCM-${m[1]}-${m[2]}` : null;
+}
+
+function addRow(text, who) {
+  const row = document.createElement("div");
+  row.className = "row " + who;
+  const bubble = document.createElement("div");
+  bubble.className = "bubble";
+  if (who === "bot") setRich(bubble, text); else bubble.textContent = text;
+  if (who === "bot") {
+    row.appendChild($("avatarTpl").content.cloneNode(true));
+    row.appendChild(bubble);
+    const ref = findRef(text);
+    if (ref) {
+      const card = document.createElement("div");
+      card.className = "ref-card";
+      card.innerHTML = `<div><span class="lbl"></span><code></code></div><button type="button"></button>`;
+      card.querySelector(".lbl").textContent = T[lang].refLbl;
+      card.querySelector("code").textContent = ref;
+      const btn = card.querySelector("button");
+      btn.textContent = T[lang].copy;
+      btn.onclick = () => { navigator.clipboard && navigator.clipboard.writeText(ref); btn.textContent = T[lang].copied; };
+      bubble.appendChild(card);
+    }
+    const rp = document.createElement("button");
+    rp.className = "replay"; rp.title = "Play again"; rp.setAttribute("aria-label", "Play again");
+    rp.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M18.5 5.5a9 9 0 0 1 0 13"/></svg>';
+    rp.onclick = () => speak(text, null, true);
+    row.appendChild(rp);
+  } else {
+    row.appendChild(bubble);
+  }
+  log.appendChild(row); scrollDown();
+  if (row !== greetingRow) { const d = findDistrict(plain(text)); if (d) spotlight(d); }
+  return row;
+}
+
+function showGreeting() {
+  if (!greetingRow) greetingRow = addRow(greetings[lang], "bot");
+  else setRich(greetingRow.querySelector(".bubble"), greetings[lang]);
+}
+
+function addTyping() {
+  const row = document.createElement("div");
+  row.className = "row bot";
+  row.appendChild($("avatarTpl").content.cloneNode(true));
+  const b = document.createElement("div");
+  b.className = "bubble"; b.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>';
+  row.appendChild(b);
+  log.appendChild(row); scrollDown();
+  return row;
+}
+
+// ---------- speech output ----------
+function pickVoice(l) {
+  const all = speechSynthesis.getVoices();
+  const exact = all.filter(v => v.lang.replace("_", "-") === l);
+  const any = exact.length ? exact : all.filter(v => v.lang.startsWith(l.slice(0, 2)));
+  return any.find(v => /natural|online/i.test(v.name)) || any.find(v => /google/i.test(v.name)) || any[0];
+}
+
+// Natural AI voice from the server (Gemini TTS). One shared <audio> element, unlocked on the first tap
+// so phones (especially iPhone) allow playback after an async fetch.
+const player = new Audio();
+player.preload = "auto";
+let audioUnlocked = false, speakToken = 0;
+function unlockAudio() {
+  if (audioUnlocked) return;
+  audioUnlocked = true;
+  player.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAIA+AAACABAAZGF0YQAAAAA=";
+  player.play().catch(() => {});
+}
+document.addEventListener("pointerdown", unlockAudio, { once: true });
+
+function stopSpeaking() {
+  speakToken++;
+  player.pause();
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  if (state === "speaking") setState("idle");
+}
+
+async function speak(text, onDone, force) {
+  text = plain(text);  // never read the ** bold marks aloud
+  if (!speakOn && !force) { if (onDone) onDone(); return; }
+  stopSpeaking();
+  const token = ++speakToken;
+  const finish = () => { if (token !== speakToken) return; if (state === "speaking") setState("idle"); if (onDone) onDone(); };
+  try {
+    const r = await fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" },
+                                        body: JSON.stringify({ text }) });
+    if (!r.ok) throw new Error("tts " + r.status);
+    const blob = await r.blob();
+    if (token !== speakToken) return;               // something newer started meanwhile
+    if (player.src.startsWith("blob:")) URL.revokeObjectURL(player.src);
+    player.src = URL.createObjectURL(blob);
+    player.onplaying = () => { if (token === speakToken) setState("speaking"); };
+    player.onended = finish;
+    player.onerror = () => { if (token === speakToken) browserSpeak(text, finish); };
+    await player.play();
+  } catch (e) {
+    if (token === speakToken) browserSpeak(text, finish);  // backup: the browser's own voice
+  }
+}
+
+function browserSpeak(text, done) {
+  if (!("speechSynthesis" in window)) { done(); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const l = /[஀-௿]/.test(text) ? "ta-IN" : "en-IN";
+  u.lang = l;
+  const v = pickVoice(l); if (v) u.voice = v;
+  u.rate = 1.0;
+  u.onstart = () => setState("speaking");
+  u.onend = done; u.onerror = done;
+  speechSynthesis.speak(u);
+}
+
+// ---------- talking to the server ----------
+async function send(text, isRetry) {
+  if (!text || busy) return;
+  busy = true; mic.disabled = true;
+  if (!isRetry) addRow(text, "me");
+  setState("thinking");
+  const typing = addTyping();
+  try {
+    const r = await fetch("/api/chat", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ message: text, session_id: sessionId })
+    });
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "Request failed");
+    sessionId = data.session_id;
+    typing.remove();
+    addRow(data.reply, "bot");
+    setState("idle");
+    speak(data.reply);
+  } catch (e) {
+    typing.remove();
+    addSys("⚠️ " + (e.message.includes("limit") ? T[lang].busyMsg : e.message), true, text);
+    setState("idle");
+  } finally {
+    busy = false; mic.disabled = false;
+  }
+}
+
+// ---------- speech input ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!window.isSecureContext) {
+  // Phones block the mic on plain http:// pages from another computer.
+  mic.disabled = true;
+  live.textContent = lang === "ta-IN" ? "மைக் வேலை செய்ய https:// முகவரியை பயன்படுத்துங்க" : "Use the https:// address for the mic to work";
+} else if (!SR) {
+  mic.disabled = true;
+  live.textContent = T[lang].noMic;
+} else {
+  const rec = new SR();
+  rec.interimResults = true;
+  rec.continuous = false;
+  let finalText = "";
+  rec.onstart = () => { finalText = ""; setState("listening"); live.textContent = ""; };
+  rec.onresult = e => {
+    let interim = "";
+    for (const res of e.results) { if (res.isFinal) finalText = res[0].transcript; else interim += res[0].transcript; }
+    live.textContent = finalText || interim;
+  };
+  rec.onerror = e => { if (e.error !== "no-speech" && e.error !== "aborted") addSys(T[lang].micErr + e.error, true); };
+  rec.onend = () => {
+    if (state === "listening") setState("idle");
+    live.textContent = "";
+    if (finalText) send(finalText.trim());
+  };
+  const listen = () => { rec.lang = lang; try { rec.start(); } catch { rec.stop(); } };
+  mic.onclick = () => {
+    if (busy) return;
+    if (state === "listening") { rec.stop(); return; }
+    stopSpeaking();
+    if (!greeted) { greeted = true; speak(greetings[lang], listen, true); }  // assistant opens the call out loud
+    else listen();
+  };
+}
+
+$("textForm").onsubmit = e => { e.preventDefault(); const t = $("text"); send(t.value.trim()); t.value = ""; };
+
+document.querySelectorAll(".seg button").forEach(b => b.onclick = () => {
+  lang = b.dataset.lang;
+  try { localStorage.setItem("mu-lang", lang); } catch {}
+  applyLang();
+});
+
+$("speakBtn").onclick = () => {
+  speakOn = !speakOn;
+  $("speakBtn").setAttribute("aria-pressed", speakOn);
+  $("speakBtn").textContent = speakOn ? "🔊" : "🔇";
+  if (!speakOn) stopSpeaking();
+};
+
+// Optional still office photo / logo in the header (never animated).
+// First file found wins: assets/office-photo.(webp|jpg|png), then assets/office-logo.png.
+(() => {
+  const files = ["office-photo.webp", "office-photo.jpg", "office-photo.png", "office-logo.png"];
+  const tryNext = i => {
+    if (i >= files.length) return;
+    const img = new Image();
+    img.onload = () => {
+      const l = $("logo"); l.innerHTML = "";
+      img.alt = lang === "ta-IN" ? "முதலமைச்சர் அலுவலகம்" : "Chief Minister's Office";
+      if (files[i].startsWith("office-photo")) l.classList.add("photo");
+      l.appendChild(img);
+    };
+    img.onerror = () => tryNext(i + 1);
+    img.src = "assets/" + files[i];
+  };
+  tryNext(0);
+})();
+
+// ---------- key setup + greeting from server ----------
+const keyForm = $("keyForm");
+fetch("/api/status").then(r => r.json()).then(s => {
+  keyForm.hidden = s.has_key;
+  if (s.greeting) { greetings = s.greeting; if (!sessionId) showGreeting(); }
+  // Warm the server's voice cache for the greeting, so the first mic tap speaks right away.
+  if (s.has_key) fetch("/api/tts", { method: "POST", headers: { "Content-Type": "application/json" },
+                                     body: JSON.stringify({ text: greetings[lang] }) }).catch(() => {});
+}).catch(() => {});
+keyForm.onsubmit = async e => {
+  e.preventDefault();
+  const input = $("keyInput");
+  const r = await fetch("/api/key", { method: "POST", headers: { "Content-Type": "application/json" },
+                                      body: JSON.stringify({ key: input.value.trim() }) });
+  const data = await r.json();
+  input.value = "";
+  if (r.ok) { keyForm.hidden = true; addSys(T[lang].keySaved); }
+  else addSys("⚠️ " + data.error, true);
+};
+
+if ("speechSynthesis" in window) speechSynthesis.getVoices();
+buildDistricts();
+buildRealMap().catch(() => buildMap());  // real borders; simple outline if the data can't load
+$("mapBtn").onclick = () => $("mapCard").classList.toggle("open");
+$("mapClose").onclick = () => $("mapCard").classList.remove("open");
+applyLang();
+</script>
+</body>
+</html>

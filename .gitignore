@@ -1,0 +1,17 @@
+# Secrets - never commit
+.env
+certs/
+
+# Citizen data and runtime files
+grievances.jsonl
+agent.log
+tts_cache/
+
+# Local tooling
+.claude/
+__pycache__/
+*.pyc
+
+# Photo of a real person (likely copyrighted) - kept local only
+assets/office-photo.*
+assets/office-logo.*
